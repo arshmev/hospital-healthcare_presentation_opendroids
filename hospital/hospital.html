@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>The Replacement Strategy</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600&family=Roboto+Condensed:wght@300;400;700&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* GLOBAL LAYOUT */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a; /* Dark background for presentation mode */
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        /* SLIDE CONTAINER & TRANSITIONS */
+        .presentation-wrapper {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out;
+            background-color: #ffffff;
+            overflow: hidden; /* Ensure content stays within slide */
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* NAVIGATION CONTROLS */
+        .nav-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+        .nav-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: #555; }
+        .slide-counter {
+            color: #aaa;
+            font-family: 'Share Tech Mono', monospace;
+            align-self: center;
+            font-size: 12px;
+            margin: 0 10px;
+        }
+
+        /* --- TYPOGRAPHY SHARED --- */
+        h1, h2, h3, h4 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+        .font-tech { font-family: 'Share Tech Mono', monospace; }
+
+        /* --- STYLES: SLIDE 1 (THE BIOLOGICAL LIABILITY) --- */
+        .text-clinical-gray { color: #4B5563; }
+        .text-alert-red { color: #DC2626; }
+        .bg-alert-red { background-color: #DC2626; }
+        
+        .human-img-container {
+            position: relative;
+            overflow: hidden;
+            filter: grayscale(100%) contrast(110%) sepia(20%);
+        }
+        .human-img-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(100, 116, 139, 0.2);
+            pointer-events: none;
+        }
+        
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .alert-icon { animation: pulse-red 2s infinite; }
+        .flow-arrow {
+            position: absolute;
+            background-color: #DC2626;
+            height: 2px;
+        }
+
+        /* --- STYLES: SLIDE 2 (THE AUTONOMOUS ECOSYSTEM) --- */
+        .text-cyan-glow {
+            color: #06b6d4;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+        .split-container { position: relative; overflow: hidden; }
+        .split-divider {
+            position: absolute;
+            left: 50%; top: 0; bottom: 0;
+            width: 4px;
+            background: #06b6d4;
+            box-shadow: 0 0 15px #06b6d4;
+            z-index: 10;
+        }
+        .split-divider::after {
+            content: 'VS';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000; color: #06b6d4;
+            font-size: 10px; padding: 4px;
+            border-radius: 50%; border: 1px solid #06b6d4;
+            font-weight: bold;
+        }
+        .img-old { filter: grayscale(100%) contrast(80%) brightness(90%); }
+        .img-new { filter: contrast(110%) brightness(105%); }
+        
+        .tech-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, #06b6d4, transparent);
+        }
+        @keyframes scan-line {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scanner-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: #06b6d4;
+            box-shadow: 0 0 10px #06b6d4;
+            animation: scan-line 3s infinite linear;
+            opacity: 0.5;
+        }
+
+        /* --- STYLES: SLIDE 3 (THE PROFIT INEVITABILITY) --- */
+        .chart-container { position: relative; height: 100%; width: 100%; }
+        .financial-card {
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .text-profit-green { color: #059669; }
+        .bg-profit-green-light { background-color: #ecfdf5; }
+        .text-loss-red { color: #dc2626; }
+        .bg-loss-red-light { background-color: #fef2f2; }
+        .border-profit-green { border-color: #059669; }
+        
+        .graph-bg {
+            background-image: 
+                linear-gradient(rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-wrapper">
+        
+        <div class="nav-controls">
+            <button class="nav-btn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+            <span class="slide-counter" id="slideCounter">01 / 03</span>
+            <button class="nav-btn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+        </div>
+
+        <div class="slide active" id="slide1">
+            <div class="w-full h-20 bg-gray-100 border-b-4 border-gray-300 flex items-center justify-between px-12 z-10">
+                <div>
+                    <p class="text-xs font-bold text-gray-500 tracking-widest mb-1">CASE STUDY: THE LEGACY SYSTEM</p>
+                    <h1 class="text-3xl font-bold text-gray-800">THE BIOLOGICAL LIABILITY</h1>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-bold text-red-600 border border-red-600 px-2 py-1 uppercase inline-block">Inefficiency Detected</p>
+                </div>
+            </div>
+            <div class="flex-1 flex flex-col p-8 gap-6 relative h-full">
+                <div class="w-full text-center mb-2">
+                    <h2 class="text-2xl font-semibold text-gray-700">THE LEGACY MODEL: FATIGUE, ERROR, AND INFECTION VECTORS</h2>
+                    <div class="w-32 h-1 bg-red-600 mx-auto mt-2"></div>
+                </div>
+                <div class="flex gap-8 h-64">
+                    <div class="flex-1 border border-gray-200 bg-gray-50 p-4 relative shadow-sm">
+                        <div class="absolute top-2 right-2 bg-gray-800 text-white text-xs px-2 py-1 font-mono z-20">SHIFT HOUR: 12</div>
+                        <div class="flex h-full">
+                            <div class="w-1/2 human-img-container h-full relative">
+                                <img alt="Exhausted Medical Staff" class="w-full h-full object-cover" src="exhausted vector.png"/>
+                                <div class="absolute top-0 left-0 w-full h-full" style="background-image: radial-gradient(circle, #4a5568 1px, transparent 1px); background-size: 10px 10px; opacity: 0.3;"></div>
+                            </div>
+                            <div class="w-1/2 pl-4 flex flex-col justify-center">
+                                <div class="text-red-600 text-3xl mb-2"><i class="fas fa-biohazard"></i></div>
+                                <h3 class="text-lg font-bold text-gray-800 mb-2 leading-tight">The Exhausted Vector</h3>
+                                <p class="text-sm text-gray-600 leading-snug">HUMAN FATIGUE IS INEVITABLE. Burnout leads to turnover and costly mistakes.</p>
+                                <div class="mt-3 flex items-center text-xs text-red-700 font-bold"><i class="fas fa-exclamation-triangle mr-2"></i> RISK: HIGH</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1 border border-gray-200 bg-gray-50 p-4 relative shadow-sm">
+                        <div class="absolute -top-3 -right-3 z-20">
+                            <div class="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl font-bold shadow-lg alert-icon">?</div>
+                        </div>
+                        <div class="flex h-full">
+                            <div class="w-1/2 human-img-container h-full">
+                                <img alt="Spilled Pills" class="w-full h-full object-cover" src="https://page.gensparksite.com/slides_images/1c2356e6896ba0b2772feb5749f969bc.webp"/>
+                            </div>
+                            <div class="w-1/2 pl-4 flex flex-col justify-center">
+                                <div class="text-red-600 text-3xl mb-2"><i class="fas fa-notes-medical"></i></div>
+                                <h3 class="text-lg font-bold text-gray-800 mb-2 leading-tight">The "Five Rights" Failure</h3>
+                                <p class="text-sm text-gray-600 leading-snug">Medication errors cost the industry <span class="font-bold text-black">$40 billion annually</span>. Humans miscount.</p>
+                                <div class="mt-3 bg-red-100 text-red-800 text-xs px-2 py-1 w-max font-bold">ERROR RATE: >0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 border-t-2 border-gray-200 pt-4 relative">
+                    <div class="flex h-full items-center justify-center gap-12">
+                        <div class="relative">
+                            <i class="fas fa-hospital text-8xl text-gray-300"></i>
+                            <div class="absolute bottom-0 right-4 w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center text-red-500 text-xs border-2 border-red-500 font-bold z-10">HAI</div>
+                        </div>
+                        <div class="flex flex-col gap-3 w-64">
+                            <div class="flex items-center justify-between text-xs font-bold text-red-700"><span>OVERTIME PAY</span><i class="fas fa-long-arrow-alt-right text-lg"></i></div>
+                            <div class="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden"><div class="bg-red-600 h-full w-3/4"></div></div>
+                            <div class="flex items-center justify-between text-xs font-bold text-red-700 mt-1"><span>RECRUITING COSTS</span><i class="fas fa-long-arrow-alt-right text-lg"></i></div>
+                            <div class="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden"><div class="bg-red-600 h-full w-2/3"></div></div>
+                            <div class="flex items-center justify-between text-xs font-bold text-red-700 mt-1"><span>LIABILITY INSURANCE</span><i class="fas fa-long-arrow-alt-right text-lg"></i></div>
+                            <div class="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden"><div class="bg-red-600 h-full w-1/2"></div></div>
+                        </div>
+                        <div class="border-l-4 border-red-600 pl-6 py-2">
+                            <p class="text-sm font-bold text-gray-500 uppercase tracking-widest">Financial Impact</p>
+                            <p class="text-4xl font-black text-gray-800 leading-none mt-1">LABOR IS <br/><span class="text-red-600">~60%</span> OF OPEX</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full bg-gray-900 text-white py-3 text-center">
+                    <p class="text-xl font-oswald tracking-[0.2em] font-light"><span class="text-gray-400">STATUS:</span><span class="font-bold text-red-500 mx-2">UNPREDICTABLE.</span><span class="font-bold text-red-500 mx-2">NON-STERILE.</span><span class="font-bold text-white mx-2">EXPENSIVE.</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide2">
+            <div class="w-full h-20 bg-gray-50 border-b-2 border-gray-200 flex items-center justify-between px-12 z-20">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 tracking-[0.2em] mb-1 uppercase">Case Study: The Replacement</p>
+                    <h1 class="text-3xl font-bold text-gray-800 tracking-wide">The Autonomous Ecosystem</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <p class="text-xs font-tech text-gray-500">SYSTEM STATUS</p>
+                        <p class="text-sm font-bold text-cyan-600 uppercase tracking-wider">Optimized</p>
+                    </div>
+                    <i class="fas fa-check-circle text-2xl text-cyan-500"></i>
+                </div>
+            </div>
+            <div class="flex-1 flex p-8 gap-8 bg-gray-50 h-[calc(100%-5rem)]">
+                <div class="w-1/2 flex flex-col gap-4">
+                    <div class="flex items-center gap-3 mb-2">
+                        <i class="fas fa-truck-loading text-cyan-600 text-xl"></i>
+                        <h2 class="text-xl font-semibold text-gray-700 tracking-wide">The Logistics Engine</h2>
+                    </div>
+                    <div class="h-64 border-2 border-cyan-500 split-container relative shadow-lg">
+                        <div class="absolute inset-0 flex">
+                            <div class="w-1/2 relative overflow-hidden">
+                                <img alt="Crowded Hallway" class="w-full h-full object-cover img-old" src="https://page.gensparksite.com/slides_images/fb91f6351583bb3ce4efda8098cda5ba.webp"/>
+                                <div class="absolute top-2 left-2 bg-gray-800 text-gray-400 text-[10px] px-2 py-0.5 font-tech">LEGACY: MANUAL</div>
+                            </div>
+                            <div class="w-1/2 relative overflow-hidden">
+                                <img alt="Autonomous Robot" class="w-full h-full object-cover img-new" src="https://page.gensparksite.com/slides_images/e8471d33542bdf3417d35606a427794d.webp"/>
+                                <div class="absolute top-2 right-2 bg-cyan-600 text-white text-[10px] px-2 py-0.5 font-tech">NEXT GEN: AMR</div>
+                                <div class="scanner-overlay"></div>
+                            </div>
+                        </div>
+                        <div class="split-divider"></div>
+                    </div>
+                    <div class="tech-card p-6 flex-1 shadow-sm">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">REDEPLOY CLINICAL STAFF TO BEDSIDE</h3>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">
+                            Nurses spend time caring, not carrying. Replace erratic human transport with precision logistics.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-gray-100 pt-4">
+                            <div>
+                                <p class="text-xs font-tech text-gray-400 uppercase">Automation Level</p>
+                                <p class="text-4xl font-bold text-cyan-600 font-oswald">80%</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs font-tech text-gray-400 uppercase">Target</p>
+                                <p class="text-sm font-bold text-gray-700">INTERNAL TRANSPORT</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-1/2 flex flex-col gap-4">
+                    <div class="flex items-center gap-3 mb-2">
+                        <i class="fas fa-shield-virus text-cyan-600 text-xl"></i>
+                        <h2 class="text-xl font-semibold text-gray-700 tracking-wide">The Sterile Standard</h2>
+                    </div>
+                    <div class="tech-card flex-1 flex flex-row overflow-hidden shadow-sm">
+                        <div class="w-5/12 relative">
+                            <img alt="Robotic Arm" class="w-full h-full object-cover" src="Medication_accuracy.png"/>
+                            <div class="absolute inset-0 bg-cyan-900 opacity-20"></div>
+                        </div>
+                        <div class="w-7/12 p-5 flex flex-col justify-center">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i class="fas fa-prescription-bottle-alt text-cyan-500 text-sm"></i>
+                                <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest">Pharmacy</h4>
+                            </div>
+                            <p class="text-3xl font-bold text-gray-800 font-oswald text-cyan-glow">99.99%</p>
+                            <p class="text-sm font-bold text-gray-600 mb-2">MEDICATION ACCURACY</p>
+                            <p class="text-xs text-gray-400">Zero variance in dispensing. Eliminated human counting error.</p>
+                        </div>
+                    </div>
+                    <div class="tech-card flex-1 flex flex-row overflow-hidden shadow-sm">
+                        <div class="w-5/12 relative">
+                            <img alt="UV Robot" class="w-full h-full object-cover" src="UV.png"/>
+                            <div class="absolute inset-0 bg-purple-900 opacity-20 mix-blend-overlay"></div>
+                        </div>
+                        <div class="w-7/12 p-5 flex flex-col justify-center">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i class="fas fa-pump-soap text-purple-500 text-sm"></i>
+                                <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest">Sanitation</h4>
+                            </div>
+                            <p class="text-3xl font-bold text-gray-800 font-oswald text-cyan-glow">99.9%</p>
+                            <p class="text-sm font-bold text-gray-600 mb-2">PATHOGEN REDUCTION</p>
+                            <p class="text-xs text-gray-400">Continuous UV-C sterilization. Always on. Always sterile.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full bg-gray-900 h-14 flex items-center justify-between px-12 z-20 absolute bottom-0">
+                <div class="flex gap-8">
+                    <div class="flex items-center gap-2 text-cyan-400">
+                        <i class="fas fa-microchip text-xs"></i>
+                        <p class="font-tech text-sm tracking-widest">SYSTEM: ONLINE</p>
+                    </div>
+                </div>
+                <div class="flex gap-8">
+                    <p class="text-lg font-oswald tracking-[0.3em] font-light text-white"><span class="text-cyan-500 font-bold">STERILE.</span><span class="mx-3 text-gray-600">|</span><span class="text-cyan-500 font-bold">ACCURATE.</span><span class="mx-3 text-gray-600">|</span><span class="text-white font-bold">ALWAYS ON.</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide3">
+            <div class="w-full h-20 bg-gray-50 border-b border-gray-200 flex items-center justify-between px-12 z-10">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 tracking-[0.2em] mb-1 uppercase">THE SCOREBOARD</p>
+                    <h1 class="text-3xl font-bold text-gray-800 tracking-wide">THE PROFIT INEVITABILITY</h1>
+                </div>
+                <div class="flex flex-col items-end">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <p class="text-sm font-bold text-gray-600 uppercase">Market Opportunity</p>
+                    </div>
+                    <h2 class="text-2xl font-bold text-profit-green font-oswald">CAPEX > OPEX</h2>
+                </div>
+            </div>
+            <div class="flex-1 flex flex-col p-8 gap-6 bg-white relative h-[calc(100%-8rem)]">
+                <div class="flex-1 flex gap-6">
+                    <div class="w-3/4 flex flex-col">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-xl font-semibold text-gray-700">5-YEAR OPERATING COST PROJECTION</h3>
+                            <div class="flex gap-6 text-sm">
+                                <div class="flex items-center gap-2"><div class="w-4 h-1 bg-red-500"></div><span class="text-gray-600 font-bold">HUMAN LABOR (Inflation + Turnover)</span></div>
+                                <div class="flex items-center gap-2"><div class="w-4 h-1 bg-blue-600"></div><span class="text-gray-600 font-bold">ROBOTIC FLEET (Fixed Cost)</span></div>
+                            </div>
+                        </div>
+                        <div class="flex-1 border border-gray-200 relative p-4 graph-bg bg-white shadow-inner">
+                            <div class="chart-container">
+                                <canvas id="costProjectionChart"></canvas>
+                            </div>
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white border-2 border-green-500 p-3 shadow-lg text-center z-10">
+                                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">PROFIT DELTA</p>
+                                <p class="text-2xl font-black text-gray-800 leading-none">REDUCE LABOR SPEND<br/><span class="text-profit-green">BY UP TO 30%</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-1/4 flex flex-col gap-4">
+                        <div class="flex-1 financial-card p-4 flex flex-col justify-center border-l-4 border-profit-green bg-profit-green-light">
+                            <p class="text-sm font-bold text-gray-500 uppercase mb-2">ROI TIMELINE</p>
+                            <div class="text-4xl font-bold text-gray-800 font-oswald mb-1">18-36</div>
+                            <p class="text-xl font-bold text-gray-600">MONTHS</p>
+                            <p class="text-xs text-gray-500 mt-2">Typical break-even point for autonomous fleet deployment.</p>
+                        </div>
+                        <div class="flex-1 financial-card p-4 flex flex-col justify-center border-l-4 border-blue-600 bg-blue-50">
+                            <p class="text-sm font-bold text-gray-500 uppercase mb-2">THE STRATEGIC MOAT</p>
+                            <p class="text-sm text-gray-700 leading-snug font-medium">Lower operating costs unlock capital for high-margin advanced treatments.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-48 flex gap-8">
+                    <div class="flex-1 border border-red-200 bg-red-50 p-0 relative overflow-hidden flex">
+                        <div class="absolute inset-0 opacity-10" style="background: repeating-linear-gradient(45deg, #ef4444, #ef4444 10px, #ffffff 10px, #ffffff 20px);"></div>
+                        <div class="w-1/3 flex items-center justify-center bg-red-100 border-r border-red-200 z-10">
+                            <div class="flex flex-col items-center gap-3 text-red-600"><i class="fas fa-gavel text-5xl"></i><i class="fas fa-biohazard text-3xl opacity-70"></i></div>
+                        </div>
+                        <div class="w-2/3 p-5 flex flex-col justify-center z-10">
+                            <div class="flex items-center gap-2 mb-2"><span class="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded">HIGH RISK</span><h4 class="text-lg font-bold text-gray-800">UNPREDICTABLE OPEX</h4></div>
+                            <ul class="text-sm text-gray-700 space-y-1 ml-4 list-disc marker:text-red-500">
+                                <li><p>Litigation from medical errors</p></li>
+                                <li><p>Rising wage inflation & unions</p></li>
+                                <li><p>Costly recruitment cycles</p></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="w-0 relative flex items-center justify-center">
+                        <div class="absolute w-10 h-10 rounded-full bg-gray-800 text-white flex items-center justify-center font-black z-20 shadow-lg border-2 border-white">VS</div>
+                    </div>
+                    <div class="flex-1 border border-green-200 bg-green-50 p-0 relative overflow-hidden flex">
+                        <div class="w-1/3 flex items-center justify-center bg-green-100 border-r border-green-200">
+                            <div class="flex flex-col items-center gap-3 text-green-600"><i class="fas fa-shield-alt text-5xl"></i><div class="flex gap-1 opacity-70"><i class="fas fa-layer-group text-2xl"></i></div></div>
+                        </div>
+                        <div class="w-2/3 p-5 flex flex-col justify-center">
+                            <div class="flex items-center gap-2 mb-2"><span class="bg-green-600 text-white text-xs font-bold px-2 py-0.5 rounded">ZERO RISK</span><h4 class="text-lg font-bold text-gray-800">DEPRECIABLE ASSET</h4></div>
+                            <ul class="text-sm text-gray-700 space-y-1 ml-4 list-disc marker:text-green-500">
+                                <li><p>Predictable fixed costs (CapEx)</p></li>
+                                <li><p>24/7 uptime without fatigue</p></li>
+                                <li><p>Tax advantages on equipment</p></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full bg-gray-900 py-3 text-center">
+                    <p class="text-xl font-oswald tracking-[0.2em] font-light text-white"><span class="text-gray-400">DECISION:</span><span class="text-red-400 mx-2 line-through decoration-2">PAY FOR MISTAKES.</span><span class="text-green-400 font-bold mx-2">INVEST IN PERFECTION.</span></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        let currentSlide = 1;
+        const totalSlides = 3;
+
+        function updateSlide() {
+            // Hide all
+            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+            // Show current
+            document.getElementById(`slide${currentSlide}`).classList.add('active');
+            // Update Counter
+            document.getElementById('slideCounter').innerText = `0${currentSlide} / 0${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // --- CHART JS (SLIDE 3) ---
+        const ctx = document.getElementById('costProjectionChart').getContext('2d');
+        const costChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                datasets: [
+                    {
+                        label: 'Human Labor (Wage Inflation)',
+                        data: [100, 115, 132, 152, 175],
+                        borderColor: '#dc2626',
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#dc2626',
+                        pointRadius: 4,
+                        tension: 0.3,
+                        fill: false
+                    },
+                    {
+                        label: 'Robotic Fleet (Fixed Cost)',
+                        data: [120, 90, 85, 85, 85],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#2563eb',
+                        pointRadius: 4,
+                        tension: 0.1,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#1f2937',
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        padding: 10,
+                        titleFont: { family: 'Inter', size: 14, weight: 'bold' },
+                        bodyFont: { family: 'Inter', size: 12 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: { color: 'rgba(0, 0, 0, 0.05)', borderDash: [5, 5] },
+                        title: { display: true, text: 'Cost Index (Millions)', font: { family: 'Inter', size: 10, weight: '600' } },
+                        ticks: { font: { family: 'Share Tech Mono', size: 10 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: 'Oswald', size: 12 } }
+                    }
+                },
+                interaction: { mode: 'nearest', axis: 'x', intersect: false }
+            }
+        });
+    </script>
+</body>
+</html>
